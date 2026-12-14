@@ -1,0 +1,10 @@
+../../bin/corepack.exe,sha256=BpDd8Du1e1gpClwfZbh1GVauF5S81OkgCqwZ4IFbujs,108465
+../../bin/node.exe,sha256=aNiqKAH_osxI_yB9fBjtKJLwio0LBAzqeWTqHnaML-o,108457
+../../bin/npm.exe,sha256=zltLpiEVAZnB6iWCKAoNs9Kdi0qOemyP9T7wxvEEx6E,108455
+../../bin/npx.exe,sha256=4bbYeA-2lWUqciO8-xP53losvEc2R9q2z-bc9xd_QBI,108455
+nodejs_wheel-24.19.0.dist-info/INSTALLER,sha256=zuuue4knoyJ-UwPPXg8fezS7VCrXJQrAP7zeNuwvFQg,4
+nodejs_wheel-24.19.0.dist-info/METADATA,sha256=CuoTpqj5fRZFL6fQgvxoYY9LnCNmfOYHVDqQrQ-D1N8,5647
+nodejs_wheel-24.19.0.dist-info/RECORD,,
+nodejs_wheel-24.19.0.dist-info/WHEEL,sha256=zOwg4jB6zX2kU910N-cMawjivD6tO8NEWvE12je1bVk,87
+nodejs_wheel-24.19.0.dist-info/entry_points.txt,sha256=I26j7XYxgb6tOqZZNY1Dlq_cgGTXs8mJR_WZ_YaF-mM,218
+nodejs_wheel-24.19.0.dist-info/licenses/LICENSE,sha256=qZjQDPDmfoHg8ubJrspElgjZVpYc9atox2BKQS5kxQU,1059

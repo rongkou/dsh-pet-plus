@@ -1,0 +1,12 @@
+tinytag-2.3.3.dist-info/INSTALLER,sha256=zuuue4knoyJ-UwPPXg8fezS7VCrXJQrAP7zeNuwvFQg,4
+tinytag-2.3.3.dist-info/METADATA,sha256=p5l-5sSnc1FyCYSlyJvGI823kvnTpJfbVEkce3wshQA,14398
+tinytag-2.3.3.dist-info/RECORD,,
+tinytag-2.3.3.dist-info/WHEEL,sha256=G2gURzTEtmeR8nrdXUJfNiB3VYVxigPQ-bEQujpNiNs,82
+tinytag-2.3.3.dist-info/licenses/LICENSE,sha256=SX9hqsPYd_SFOd_DjTw1IVulNkjQ-cSsf-xGeg3Ay00,1102
+tinytag/__init__.py,sha256=V9UEEJSswe-z7zYuRyyTWgEbXlqNNZfCAJMPKgPyJbE,424
+tinytag/__main__.py,sha256=nwVGWOAtNhmUqYYbN6CC0xOCHs1Qkmh-YkGGJQUmFH4,3797
+tinytag/__pycache__/__init__.cpython-312.pyc,,
+tinytag/__pycache__/__main__.cpython-312.pyc,,
+tinytag/__pycache__/tinytag.cpython-312.pyc,,
+tinytag/py.typed,sha256=47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU,0
+tinytag/tinytag.py,sha256=MvIWri0UTnerYlYU463uLtA-3h8Bp8ZFa6D6ta9d_QM,108238

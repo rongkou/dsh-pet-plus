@@ -1,0 +1,29 @@
+# 本地依赖
+node_modules/
+
+# 打包产物（走 Release 附件，不进 git）
+*.tgz
+
+# 备份
+*.bak*
+*.bak-*
+
+# Python 缓存
+__pycache__/
+*.pyc
+
+# 日志
+*.log
+
+# 系统
+.DS_Store
+Thumbs.db
+
+# ⭐ 运行时用户数据（不能进 git）
+emotion/bilibili/_chromeprofile/
+emotion/bilibili/state.json
+emotion/bilibili/last_audio.wav
+emotion/bilibili/run.lock
+emotion/music/library.json
+emotion/music/files/
+emotion/data/

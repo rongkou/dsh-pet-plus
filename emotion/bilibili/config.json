@@ -1,0 +1,30 @@
+{
+  "dailyMinutesBudget": 60,
+  "perVideoJudgeSeconds": 20,
+  "maxVideosPerRun": 20,
+  "maxRunsPerDay": 3,
+  "maxFullWatch": 3,
+  "maxWatchSeconds": 600,
+  "watchSilenceLimitSec": 15,
+  "watchSilenceHeadSec": 30,
+  "processVolume": 0.02,
+  "minAudioPeak": 0.005,
+  "loadWaitSeconds": 12,
+  "minTranscriptChars": 8,
+  "maxConsecutiveNoContent": 3,
+
+  "homeFeedSize": 30,
+  "roughFilterMaxKeep": 8,
+  "roughFilterBatchSize": 10,
+  "expandMaxPerSearch": 10,
+
+  "idleMinutesBeforeRun": 30,
+  "checkIntervalMinutes": 5,
+
+  "emotionApiBase": "http://127.0.0.1:7788",
+  "ollamaBase": "http://127.0.0.1:11434",
+  "ollamaModel": "qwen2.5:7b",
+  "llmTimeoutSeconds": 20,
+
+  "fallbackInterests": ["纪录片", "科普", "萌宠"]
+}

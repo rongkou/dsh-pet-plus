@@ -1,0 +1,18 @@
+{
+  "host": "127.0.0.1",
+  "port": 7788,
+  "modelPath": "",
+  "vocabPath": "",
+  "ortPath": "",
+  "maxLength": 64,
+  "confidenceThreshold": 0.4,
+  "halfLifeHours": 0.5,
+  "neutralRatio": 1.15,
+  "scoreSharpness": 2,
+  "animEnabled": true,
+  "animTimeoutMs": 3000,
+  "classifyTimeoutMs": 5000,
+  "pluginPort": null,
+  "pluginPorts": [3668, 13878, 8271, 4602],
+  "logMaxBytes": 1048576
+}

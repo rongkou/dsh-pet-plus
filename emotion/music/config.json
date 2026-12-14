@@ -1,0 +1,103 @@
+{
+  "musicEnabled": true,
+  "musicTriggers": {
+    "byEmotion": true,
+    "byTimeSlot": false,
+    "byUserCommand": true
+  },
+  "musicVolume": 50,
+  "musicStopOnSpeak": false,
+  "musicStopOnBili": true,
+  "minAvailablePerEmotion": 3,
+  "autoReplenish": true,
+  "maxNormalSongs": 120,
+  "searchSources": [
+    "KuwoMusicClient"
+  ],
+  "fallbackSources": [
+    "MiguMusicClient",
+    "QQMusicClient"
+  ],
+  "searchCount": 5,
+  "downloadCount": 3,
+  "downloadTimeoutSec": 120,
+  "searchTimeoutSec": 90,
+  "emotionKeywords": {
+    "开心": [
+      "欢快",
+      "轻快",
+      "中文流行"
+    ],
+    "难过": [
+      "治愈",
+      "钢琴",
+      "舒缓"
+    ],
+    "生气": [
+      "摇滚",
+      "劲爆"
+    ],
+    "惊讶": [
+      "纯音乐",
+      "氛围"
+    ],
+    "害怕": [
+      "温暖",
+      "安抚",
+      "安静"
+    ],
+    "厌恶": [
+      "轻音乐",
+      "白噪音"
+    ],
+    "中性": [
+      "轻音乐",
+      "lo-fi",
+      "弹唱"
+    ],
+    "关心": [
+      "温柔",
+      "民谣"
+    ]
+  },
+  "timeSlots": [
+    {
+      "from": 5,
+      "to": 11,
+      "keywords": [
+        "轻快",
+        "清新"
+      ]
+    },
+    {
+      "from": 11,
+      "to": 14,
+      "keywords": [
+        "轻音乐"
+      ]
+    },
+    {
+      "from": 14,
+      "to": 19,
+      "keywords": [
+        "中文流行"
+      ]
+    },
+    {
+      "from": 19,
+      "to": 23,
+      "keywords": [
+        "放松",
+        "民谣"
+      ]
+    },
+    {
+      "from": 23,
+      "to": 5,
+      "keywords": [
+        "钢琴",
+        "安静"
+      ]
+    }
+  ]
+}

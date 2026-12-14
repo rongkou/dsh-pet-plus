@@ -1,0 +1,12 @@
+{
+  "name": "dsh-chatting-pet-emotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Add-on emotion service for dsh-chatting-pet. Not part of the plugin itself; delete this folder to remove it.",
+  "type": "commonjs",
+  "main": "emotion-service.js",
+  "scripts": {
+    "start": "node emotion-service.js"
+  },
+  "license": "MIT"
+}
