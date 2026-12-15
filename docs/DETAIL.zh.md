@@ -22,13 +22,19 @@
 - **操作电脑（完全权限）**：LLM 规划 → 打开程序 / 点击 / 输入 / 按键 / 滚动
 - **设置页**：9 个区块（性格与人格 / 记忆与学习 / 语音 / 说话方式 / 内容源 / 操作电脑 / 模型与密钥 / 高级 / 音乐）
 
+## 环境要求
+
+- **DSH**：`0.3.0-rc.2` 及以上（`engines.dsh = ^0.3.0-rc.2`，只兼容 0.3.x）
+- **Node.js**：`>= 22.12.0`
+- 语音播放需要 Electron（随包附带 `runtime/electron-helper`）；B站自刷需要本机 Chrome；音乐需要 Python 3（musicdl 随包附带）
+
 ## 安装
 
 ```powershell
 dsh plugin --profile desktop add dsh-pet-plus
 ```
 
-或从 GitHub Release 下载 `.tgz`，在 DSH 插件管理器里「添加插件 → 选本地目录」。
+或从 GitHub Release 下载 `.tgz`，在 DSH 插件管理器里「添加插件 → 选本地目录」；也可直接 `dsh plugin --profile desktop add github:rongkou/dsh-pet-plus`。
 
 ## 搜索 API Key（可选）
 

@@ -22,6 +22,12 @@ A talking desktop pet plugin for DeepSeek Harness, built on top of [dsh-pet](htt
 - **Computer control (full permissions)**: LLM planning → launch apps / click / type / press keys / scroll
 - **Settings page**: 9 sections (personality / memory & learning / voice / speech style / content sources / computer control / models & API keys / advanced / music)
 
+## Requirements
+
+- **DSH**: `0.3.0-rc.2` or newer (`engines.dsh = ^0.3.0-rc.2`, only the 0.3.x line is supported)
+- **Node.js**: `>= 22.12.0`
+- Voice playback needs Electron (bundled via `runtime/electron-helper`); Bilibili auto-browse needs local Chrome; music needs Python 3 (musicdl ships with the package)
+
 ## Install
 
 ```powershell
@@ -29,6 +35,7 @@ dsh plugin --profile desktop add dsh-pet-plus
 ```
 
 Or download `.tgz` from a GitHub Release and use "Add plugin → select local directory" in the DSH plugin manager.
+Or add directly from GitHub: `dsh plugin --profile desktop add github:rongkou/dsh-pet-plus`.
 
 ## Search API keys (optional)
 

@@ -16,6 +16,14 @@
 - **B站自刷**：设置里扫码绑定，自己拉热门视频，日报进记忆（不依赖 bili-scroll）
 - **QQ 人设/记忆**：填 QQ 群号/私聊号即可套用 qq-groupmate 的角色与群聊记忆
 
+## 环境要求
+
+- **DSH**：`0.3.0-rc.2` 及以上（`package.json` 里 `engines.dsh = ^0.3.0-rc.2`，只兼容 0.3.x）
+- **Node.js**：`>= 22.12.0`
+- 语音播放需要 Electron（插件自带 `runtime/electron-helper`）；B站自刷需要本机 Chrome；音乐需要 Python 3（musicdl 随包附带）
+
+> ⚠️ 0.2.x 及更早的 DSH 未在本版本适配范围内。
+
 ## 安装
 
 ```powershell
@@ -27,6 +35,8 @@ dsh plugin --profile desktop add dsh-pet-plus
 ```powershell
 dsh plugin --profile desktop add github:rongkou/dsh-pet-plus
 ```
+
+或从 [GitHub Release](https://github.com/rongkou/dsh-pet-plus/releases/tag/v1.0.0) 下载 `dsh-pet-plus-1.0.0.tgz`，解压后在 DSH 插件管理器里「添加插件 → 选本地目录」。
 
 装完重启 DSH。桌面宠物使用 `%DSH_HOME%\dsh-pet\` 作为配置目录（与 dsh-pet 兼容，可与原版互斥安装）。
 
