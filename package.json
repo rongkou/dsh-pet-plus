@@ -103,7 +103,8 @@
                 },
     "license":  "MIT",
     "engines":  {
-                    "node":  "\u003e=22.12.0"
+                    "node":  "\u003e=22.12.0",
+                    "dsh":  "^0.3.0-rc.2"
                 },
     "dependencies":  {
                          "@anthropic-ai/sdk":  "0.135.0",
