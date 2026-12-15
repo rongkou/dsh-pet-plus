@@ -1,4 +1,4 @@
-# dsh-pet-plus
+# @rongkou/dsh-pet-plus
 
 会说话、会记事、会自己找话题的 DSH 桌宠。基于 [dsh-pet](https://github.com/PC2005-cloud/dsh-pet)（MIT）的 fork，内置：
 
@@ -27,16 +27,18 @@
 ## 安装
 
 ```powershell
-dsh plugin --profile desktop add dsh-pet-plus
+dsh plugin --profile desktop add @rongkou/dsh-pet-plus
 ```
 
 或从 GitHub：
 
 ```powershell
-dsh plugin --profile desktop add github:rongkou/dsh-pet-plus
+dsh plugin --profile desktop add github:rongkou/dsh-pet-plus   # 从 GitHub 仓库安装
 ```
 
 或从 [GitHub Release](https://github.com/rongkou/dsh-pet-plus/releases/tag/v1.0.0) 下载 `dsh-pet-plus-1.0.0.tgz`，解压后在 DSH 插件管理器里「添加插件 → 选本地目录」。
+
+包名带 scope（`@rongkou/dsh-pet-plus`），DSH 插件管理器里显示的插件名是 `@rongkou/dsh-pet-plus`（行 id / 短名 `dsh-pet-plus`）；设置页、命令仍沿用原来的名字。
 
 装完重启 DSH。桌面宠物使用 `%DSH_HOME%\dsh-pet\` 作为配置目录（与 dsh-pet 兼容，可与原版互斥安装）。
 
@@ -57,7 +59,7 @@ dsh plugin --profile desktop add github:rongkou/dsh-pet-plus
 - `BAIDU_SEARCH_API_KEY`（百度千帆）和/或 `TAVILY_API_KEY`（Tavily）
 没配 key 时搜索功能静默跳过（不会报错）。
 
-数据目录：`%DSH_HOME%\dsh-pet-plus\`（语音/记忆/B站凭证/音乐歌单）。⚠️ 1.0.0 版本沿用 `%DSH_HOME%\dsh-chatting-pet\voice\`（兼容旧数据）。桌宠配置仍写 `%DSH_HOME%\dsh-pet\main-config.jsonc`。
+数据目录：`%DSH_HOME%\dsh-chatting-pet\voice\`（语音/记忆/B站凭证/音乐歌单；沿用旧目录名以兼容旧数据，与包名无关）。桌宠配置仍写 `%DSH_HOME%\dsh-pet\main-config.jsonc`。
 
 ## 隐私
 

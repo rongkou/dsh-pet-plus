@@ -1,4 +1,4 @@
-# dsh-pet-plus
+# @rongkou/dsh-pet-plus
 
 A talking desktop pet plugin for DeepSeek Harness, built on top of [dsh-pet](https://github.com/PC2005-cloud/dsh-pet) (MIT, © PC2005-cloud).
 
@@ -31,8 +31,10 @@ A talking desktop pet plugin for DeepSeek Harness, built on top of [dsh-pet](htt
 ## Install
 
 ```powershell
-dsh plugin --profile desktop add dsh-pet-plus
+dsh plugin --profile desktop add @rongkou/dsh-pet-plus
 ```
+
+Package name is scoped: `@rongkou/dsh-pet-plus` (bundle row id / short name `dsh-pet-plus`).
 
 Or download `.tgz` from a GitHub Release and use "Add plugin → select local directory" in the DSH plugin manager.
 Or add directly from GitHub: `dsh plugin --profile desktop add github:rongkou/dsh-pet-plus`.
@@ -43,8 +45,7 @@ Web search (daily news / question search) needs your own keys configured in DSH 
 
 ## Data directory
 
-`%DSH_HOME%\dsh-pet-plus\` (voice / memory / Bilibili credentials / music playlist)
-⚠️ Version 1.0.0 keeps using `%DSH_HOME%\dsh-chatting-pet\voice\` for compatibility with existing data.
+`%DSH_HOME%\dsh-chatting-pet\voice\` (voice / memory / Bilibili credentials / music playlist; legacy directory name, kept for data compatibility).
 
 ## Privacy
 
