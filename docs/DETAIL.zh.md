@@ -1,4 +1,4 @@
-# @rongkou/dsh-pet-plus
+# @rongkuo/dsh-pet-plus
 
 会说话的桌宠（DeepSeek Harness 插件）。在 [dsh-pet](https://github.com/PC2005-cloud/dsh-pet)（MIT，版权 PC2005-cloud）基础上扩展。
 
@@ -31,10 +31,10 @@
 ## 安装
 
 ```powershell
-dsh plugin --profile desktop add @rongkou/dsh-pet-plus
+dsh plugin --profile desktop add @rongkuo/dsh-pet-plus
 ```
 
-包名带 scope：`@rongkou/dsh-pet-plus`（bundle 行 id / 短名 `dsh-pet-plus`）。
+包名带 scope：`@rongkuo/dsh-pet-plus`（bundle 行 id / 短名 `dsh-pet-plus`）。
 
 或从 GitHub Release 下载 `.tgz`，在 DSH 插件管理器里「添加插件 → 选本地目录」；也可直接 `dsh plugin --profile desktop add github:rongkou/dsh-pet-plus`。
 

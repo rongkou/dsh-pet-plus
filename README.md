@@ -1,4 +1,4 @@
-# @rongkou/dsh-pet-plus
+# @rongkuo/dsh-pet-plus
 
 会说话、会记事、会自己找话题的 DSH 桌宠。基于 [dsh-pet](https://github.com/PC2005-cloud/dsh-pet)（MIT）的 fork，内置：
 
@@ -27,7 +27,7 @@
 ## 安装
 
 ```powershell
-dsh plugin --profile desktop add @rongkou/dsh-pet-plus
+dsh plugin --profile desktop add @rongkuo/dsh-pet-plus
 ```
 
 或从 GitHub：
@@ -36,9 +36,9 @@ dsh plugin --profile desktop add @rongkou/dsh-pet-plus
 dsh plugin --profile desktop add github:rongkou/dsh-pet-plus   # 从 GitHub 仓库安装
 ```
 
-或从 [GitHub Release](https://github.com/rongkou/dsh-pet-plus/releases/tag/v1.1.0) 下载 `rongkou-dsh-pet-plus-1.1.0.tgz`，解压后在 DSH 插件管理器里「添加插件 → 选本地目录」。
+或从 [GitHub Release](https://github.com/rongkou/dsh-pet-plus/releases/tag/v1.1.0) 下载 `rongkuo-dsh-pet-plus-1.1.0.tgz`，解压后在 DSH 插件管理器里「添加插件 → 选本地目录」。
 
-包名带 scope（`@rongkou/dsh-pet-plus`），DSH 插件管理器里显示的插件名是 `@rongkou/dsh-pet-plus`（行 id / 短名 `dsh-pet-plus`）；设置页、命令仍沿用原来的名字。
+包名带 scope（`@rongkuo/dsh-pet-plus`），DSH 插件管理器里显示的插件名是 `@rongkuo/dsh-pet-plus`（行 id / 短名 `dsh-pet-plus`）；设置页、命令仍沿用原来的名字。
 
 装完重启 DSH。桌面宠物使用 `%DSH_HOME%\dsh-pet\` 作为配置目录（与 dsh-pet 兼容，可与原版互斥安装）。
 

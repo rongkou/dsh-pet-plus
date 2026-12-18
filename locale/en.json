@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "@rongkou/dsh-pet-plus",
+    "title": "@rongkuo/dsh-pet-plus",
     "description": "A talking desktop pet for DeepSeek Harness: voice output and voice chat, proactive small talk, layered memory, self-growing persona, emotion linkage, automatic Bilibili browsing, and local music playback (driven by emotion, time slot, or user command). Includes \"full control\" computer automation (launch apps, click, type). Third-party unofficial plugin; some features require your own API keys.",
     "detail": "docs/DETAIL.md"
   }

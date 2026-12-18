@@ -1,9 +1,9 @@
-# @rongkou/dsh-pet-plus —— bundle patch
+# @rongkuo/dsh-pet-plus —— bundle patch
 #
 # 把桌宠插件挂进 DSH 配置树。
 # id 是行 id；name 解析到包入口 lib/index.js（宿主半侧）。
 # 浏览器半侧由 package.json 的 dsh.client 声明，DSH 会自动提供
-# /plugins/@rongkou/dsh-pet-plus/client.js。
+# /plugins/@rongkuo/dsh-pet-plus/client.js。
 - insert:
     - id: dsh-pet-plus
-      name: '@rongkou/dsh-pet-plus'
+      name: '@rongkuo/dsh-pet-plus'
