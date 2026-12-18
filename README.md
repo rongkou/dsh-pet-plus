@@ -36,7 +36,7 @@ dsh plugin --profile desktop add @rongkou/dsh-pet-plus
 dsh plugin --profile desktop add github:rongkou/dsh-pet-plus   # 从 GitHub 仓库安装
 ```
 
-或从 [GitHub Release](https://github.com/rongkou/dsh-pet-plus/releases/tag/v1.0.0) 下载 `rongkou-dsh-pet-plus-1.0.0.tgz`，解压后在 DSH 插件管理器里「添加插件 → 选本地目录」。
+或从 [GitHub Release](https://github.com/rongkou/dsh-pet-plus/releases/tag/v1.1.0) 下载 `rongkou-dsh-pet-plus-1.1.0.tgz`，解压后在 DSH 插件管理器里「添加插件 → 选本地目录」。
 
 包名带 scope（`@rongkou/dsh-pet-plus`），DSH 插件管理器里显示的插件名是 `@rongkou/dsh-pet-plus`（行 id / 短名 `dsh-pet-plus`）；设置页、命令仍沿用原来的名字。
 
@@ -66,6 +66,13 @@ dsh plugin --profile desktop add github:rongkou/dsh-pet-plus   # 从 GitHub 仓�
 - 桌面观察只读：窗口标题 + OCR 文字，不截图上传、不点击
 - B站凭证只存本地；QQ 记忆只读本地文件
 - 所有模型调用都走你自己 DSH 里配置的模型，不经过作者
+
+## 更新日志
+
+### v1.1.0（2026-12-18）
+- 桌面端新增自主表现统一控制器（`autonomy.js`）：桌面模式在 DSH 持续工作时也能自主移动、转身与做小动作；`fixedEnabled=true` 时仍固定不动。
+- 修复「桌宠没有任何移动迹象」：修正工作状态动画无限循环导致随机动作链中断的问题（档位动画播完后继续随机链，再回到工作状态动画）；解锁后主动重抽一次，不再错过首次掷骰。
+- 新增 `runtime/electron-helper/autonomy.test.cjs`（16 项测试）、`docs/THIRD_PARTY_NOTICES.md`（Agent Deck / OpenPets MIT 来源声明与 LICENSE 随包）。
 
 ## 许可证
 

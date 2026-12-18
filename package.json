@@ -1,6 +1,6 @@
 {
     "name":  "@rongkou/dsh-pet-plus",
-    "version":  "1.0.0",
+    "version":  "1.1.0",
     "description":  "会说话的桌宠：语音输出与语音聊天、主动闲聊、分层记忆库、自生长人格、情绪联动、B站自动刷视频、本地音乐播放。第三方非官方插件。",
     "icon":  "assets/logo.png",
     "homepage":  "https://github.com/rongkou/dsh-pet-plus#readme",

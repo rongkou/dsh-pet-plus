@@ -110,6 +110,13 @@ async function boot() {
     }
     for (const s of sprites) s.dispose();
     sprites = [new PetSprite(pet)];
+    // 自主表现策略门：新建精灵默认 autonomyLocked=true（fail-closed）。若启动早期已收到主进程状态，
+    // 立刻套用给全部精灵（目前 1 只）；随后上报本宠实际 fixedEnabled 配置，由主进程解除/保持锁定
+    // 并回推最新状态（之后状态变化经 onAutonomyState 订阅统一应用到全部精灵）。
+    for (const s of sprites) {
+      if (lastAutonomyState) s.setAutonomyState?.(lastAutonomyState);
+    }
+    window.petBridge?.reportAutonomyConfig?.({ fixedEnabled: pet.fixedEnabled === true });
     window.__dshPetDebug.configOk = true;
     window.__dshPetDebug.spriteCount = sprites.length;
     for (const s of sprites) s.playIdle();
@@ -149,6 +156,14 @@ function injectAssets() {
   tipStyle.textContent = S.TOOLTIP_CSS;
   document.head.appendChild(tipStyle);
 }
+
+// 自主表现策略门（统一控制器，默认 L1）：模块级保存最近一次状态并订阅主进程推送。
+// 订阅必须早于 boot() 完成：状态到达即应用到当前全部精灵；boot() 新建精灵时也会套用 lastAutonomyState。
+let lastAutonomyState = null;
+window.petBridge?.onAutonomyState?.((state) => {
+  lastAutonomyState = state;
+  for (const s of sprites) s.setAutonomyState?.(state);
+});
 
 // 显示器几何变化（改分辨率/缩放、插拔屏、旋转）：主进程重算后推来，渲染端就地重挂视口与边界。
 // 这条通道是必需的——桌面几何原先只在窗口创建时经 URL query 注入一次，运行期永不更新。

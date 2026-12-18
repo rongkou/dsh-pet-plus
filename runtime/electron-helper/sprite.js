@@ -133,6 +133,9 @@ class PetSprite {
     this.moveRef = null;
     this.moveToken = 0;
     this.pendingMove = null;
+    // 自主表现策略门（统一控制器 autonomy.js）：fail-closed，初始锁定；直到主进程推来 allowed === true
+    // 才解锁。只门控随机链里的转向/移动（与 pet.fixedEnabled 共用 playIdle 的同一出口），不涉及其它行为。
+    this.autonomyLocked = true;
     this.customPos = null; // 拖拽后的会话内位置（{rx, ry} 比例）；restart 回角落
     // 右键菜单（统一自绘组件，两端共用同一份：树+渲染均来自 shared-core）
     this.menuOpen = false; // 菜单开启期间强制整窗可交互（悬停菜单不触发穿透翻转）
@@ -169,6 +172,11 @@ class PetSprite {
     this.workState = null; // 最近一次工作状态（互动/事件动画播完恢复档位循环用）
     this.prevWorkState = null; // 上一档状态（气泡只在状态变化时点亮/收起，Bug 2）
     this.prevWorkTick = 0;
+    // 刚播完的那一段工作状态动画：回到档位时用它排除（长时间状态不单段重复）
+    this.lastWorkAnim = null;
+    // 解锁后的「待抽」标志：解锁瞬间若正在播关键动画（拖拽/互动/事件动画）或处于冻结（占用锁），
+    // 不抢播——先记下，等这一段播完（handleEnded）再抽一次随机链（见 requestAutonomyRoll）
+    this.pendingAutonomyRoll = false;
     // 占用锁（issue #122 第 4 项）：frozen = 本宠物此刻正被第三方占用（与浏览器 PetCard.frozenRef 同义）。
     // lockTimer = 按叶子里的 expiresAt 自己到点解除（宿主侧过期是懒判的，不会推"锁没了"）。
     this.frozen = false;
@@ -690,7 +698,10 @@ class PetSprite {
     const roll = Math.random();
     // 宠物固定（pets[].fixedEnabled）：掷骰时把「转向 / 移动」两档权重按 0 算（与浏览器同一份
     // 决策）——随机链不再让宠物自己翻朝向或走开。右键菜单点播与 /anim 接口不走这里，不受影响。
-    const k = S.rollKind(roll, animationWeights, { fixed: this.pet.fixedEnabled });
+    // autonomyLocked 来自统一控制器（autonomy.js）：锁定后同样不抽转向/移动，与「宠物固定」共用同一出口；
+    // 初始为 true（fail-closed），直到主进程推来 allowed === true。解锁时由 setAutonomyState 主动重抽一次
+    // （见 requestAutonomyRoll），消掉"首次 roll 落在解锁前"的错过。
+    const k = S.rollKind(roll, animationWeights, { fixed: this.pet.fixedEnabled === true || this.autonomyLocked === true });
     let next;
     if (k === 'idle') {
       next = S.pick(animations.idle, this.anim);
@@ -715,6 +726,55 @@ class PetSprite {
     this.playOnce(next);
   }
 
+  /**
+   * 统一控制器（autonomy.js）推来的自主表现许可状态：{ mode, allowed, locked, reason }。
+   * fail-closed：只有 state.allowed === true 才解锁；null / 缺字段 / 非法值一律按锁定处理。
+   * 锁定只在「解锁 → 锁定」的翻转瞬间调用 stopMove() 立刻刹住自主移动：
+   *   stopMove() 只清漫游驱动（pendingMove / moveRef / moveToken）并顺带停位置指令跟随（posFollow，
+   *   既有语义把它也归为自主移动），**不触碰**拖拽状态（dragState / dragFollow）、抛掷状态
+   *   （throwRef / throwState）、当前动画与 frozen；因此拖拽/抛掷/动画期间调用是安全的。
+   * 解锁（locked → allowed）：**主动重抽一次随机链**（见 requestAutonomyRoll）。
+   *   为什么必须主动重抽：解锁前 fixed 语义生效（turn/move 两档权重按 0 算，见 playIdle），
+   *   随机链只抽得到 idle / 随机小动作；而启动时第一次 playIdle() 往往正好落在解锁前，
+   *   那一抽的移动机会就此错过——若不再主动抽一次，桌宠要一直等到下一次自然动画链
+   *   走到 playIdle() 才可能动起来（本次修复的缺陷②）。
+   * 初始即锁定，所以首次收到「仍锁定」不会触发 stopMove。
+   */
+  setAutonomyState(state) {
+    const locked = !(state && state.allowed === true);
+    if (locked === this.autonomyLocked) return;
+    this.autonomyLocked = locked;
+    if (locked) {
+      this.pendingAutonomyRoll = false; // 重新锁定：作废待抽标志（下次解锁时再抽）
+      this.stopMove();
+      return;
+    }
+    this.requestAutonomyRoll();
+  }
+
+  /**
+   * 解锁后的主动重抽：立刻抽一次随机链（playIdle）。
+   * 不抢播**关键动画**：拖拽中、点击/拖拽互动动画、事件动画（余额/碎碎念/工作状态档位）
+   * 或冻结（占用锁）期间一律不打断——只置 pendingAutonomyRoll 标志，等这一段播完
+   * （handleEnded）再抽。既不抢用户操作，也不让"解锁后的第一次机会"白白丢掉。
+   */
+  requestAutonomyRoll() {
+    if (this.frozen || this.dragState.active || this.dragState.dragging) {
+      this.pendingAutonomyRoll = true;
+      return;
+    }
+    const anim = this.anim;
+    const A = this.animations;
+    const critical =
+      S.isEventAnim(A.events, anim) || (A.drag || []).includes(anim) || (A.clicks || []).includes(anim);
+    if (critical) {
+      this.pendingAutonomyRoll = true;
+      return;
+    }
+    this.pendingAutonomyRoll = false;
+    this.playIdle();
+  }
+
   handleEnded() {
     // 播放回执：前台视频真的播完了 → 如实回 ended。放在拖拽守卫**之前**：
     // "播完了"是既成事实，拖拽守卫管的是动画链怎么推进，不该影响回执的准确性。
@@ -731,31 +791,45 @@ class PetSprite {
     // 带 anim 的气泡（默认就是 true），说话动画播完就把工作状态动画点回来，冻结形同虚设。
     // 播放回执已经在上面上报，不受这一行影响。
     if (this.frozen) return;
+    // 解锁后的主动重抽（待抽标志）：自主表现许可刚放开时，抽一次随机链——消掉"首次 roll 落在
+    // 解锁前"的错过（解锁前 fixed 语义把 turn/move 权重按 0 算，那一抽根本抽不到移动）。
+    // 放在冻结守卫之后：冻结期间不抽（标志保留，解冻后再抽）。
+    if (this.pendingAutonomyRoll) {
+      this.pendingAutonomyRoll = false;
+      this.playIdle();
+      return;
+    }
     const { animations } = { animations: this.animations };
+    const workPool = animations.events?.workStatus ?? [];
+    // 非终态工作状态（thinking/working/result/waiting）："事情还没完"
+    const nonTerminal = !!(this.workState && this.workState !== 'success' && this.workState !== 'error');
     // 事件动画播完：回 idle（与 drag/clicks 同分支，不进随机链）；气泡由定时器自动消失，与动画解耦
     const isEvent = S.isEventAnim(animations.events, this.anim);
     if (isEvent) {
-      // 工作状态多候选档位：播完一段自动轮换到下一候选（排除当前段，避免连抽），继续循环——
-      // 长时间状态不单段重复（与浏览器 ended 护栏共用同一决策 nextWorkStatusAnim）。
-      // 仅非终态档位轮换；终态（success/error）播完一次即结束，绝不轮换续播。单候选档位由
-      // loop 无限循环（不触发 ended，不会走到这里）。
-      const nonTerminal = this.workState && this.workState !== 'success' && this.workState !== 'error';
-      const nextWork = nonTerminal ? S.nextWorkStatusAnim(animations.events?.workStatus ?? [], this.anim) : null;
-      if (nextWork !== null) {
+      // 工作状态档位段（events.workStatus 池内的那一段）：非终态时，**这一段播完就让随机链走一步**。
+      //
+      // 为什么必须这样（本次修复的因果链，一环扣一环）：
+      //   进行中档位原来走 switchTo(name, false) 无限循环播 → el.loop=true、el.onended=null
+      //   → ended 永不触发 → handleEnded() 永不执行 → 随机链入口 playIdle() 再也不被调用
+      //   → move 永不被抽 → DSH 会话持续 working 时桌宠恒定不动。
+      // 现在档位段播一遍即止（once=true），ended 到了就让随机链抽一次（自主移动因此有机会）；
+      // 随机链那一步播完后再回到档位段（见本方法末尾的 resumeWorkStatusAnim）——
+      // 于是"工作状态视觉"与"自主随机表现"交替进行：档位语义不变（仍跟着当前状态走），
+      // 档内轮换（多候选档位换下一段、长时间不单段重复）由 resumeWorkStatusAnim 的档内随机承担。
+      if (nonTerminal && S.poolIncludes(workPool, this.anim)) {
+        this.lastWorkAnim = this.anim; // 记住刚播完的这段：回档位时用它排除（长时间不单段重复）
         console.log(
           '[dsh-pet] ' +
             new Date().toTimeString().slice(0, 8) +
             ' pet=' +
             this.pet.id +
-            ' workStatus 档内轮换: ' +
-            this.anim +
-            ' -> ' +
-            nextWork,
+            ' workStatus 段播完 → 随机链走一步: ' +
+            this.anim,
         );
-        this.playOnce(nextWork); // 继续播一遍（once=true）→ ended 再轮换
+        this.playIdle(); // 随机链唯一入口：自主移动（move）只能从这里被抽到
         return;
       }
-      // 非 workStatus 事件动画（余额/碎碎念）播完：workStatus 仍非终态 → 立即恢复档位循环动画，
+      // 非 workStatus 事件动画（余额/碎碎念）播完：workStatus 仍非终态 → 立即恢复档位动画，
       // 不进随机链（长事件期间状态不变，随机链会一直播到状态切换才被拉回）
       if (this.resumeWorkStatusAnim()) return;
       if (animations.idle.length) this.playOnce(S.pick(animations.idle, this.anim));
@@ -771,11 +845,13 @@ class PetSprite {
       if (animations.idle.length) this.playOnce(S.pick(animations.idle, this.anim));
       return;
     }
+    // 随机链这一步播完：工作状态仍非终态 → 回到档位动画（视觉跟着状态走）；否则继续随机链。
+    if (this.resumeWorkStatusAnim()) return;
     this.playIdle();
   }
 
-  // 互动/事件动画播完后恢复 workStatus 档位循环：非终态 → 按当前状态档位重选动画（多候选档内
-  // 随机并避开当前段）；终态/空闲 → false 不接管，调用方走原逻辑（回 idle / 随机池，与浏览器一致）。
+  // 互动/事件动画播完后恢复 workStatus 档位：非终态 → 按当前状态档位重选动画（多候选档内
+  // 随机并避开刚播完的那段）；终态/空闲 → false 不接管，调用方走原逻辑（回 idle / 随机池，与浏览器一致）。
   resumeWorkStatusAnim() {
     // 占用锁：冻结期间不许由这条路把工作状态动画点回来（与浏览器端同名方法同一道自防）。
     // 它读的是 this.workState（实时状态），跟 workTick 无关——持锁者每投一次带 anim 的气泡，
@@ -789,14 +865,17 @@ class PetSprite {
     const idx = S.WORK_STATUS_INDEX[state];
     const slot = pool[idx];
     if (slot === undefined) return false;
-    const name = S.pickSlot(slot, this.anim); // 避开当前正播动画（避免连续重复）
+    // 避开刚播完的那一段（lastWorkAnim；还没有记录时避开当前正播动画）——避免连续重复
+    const name = S.pickSlot(slot, this.lastWorkAnim ?? this.anim);
     console.log(
       '[dsh-pet] ' + new Date().toTimeString().slice(0, 8) + ' pet=' + this.pet.id + ' 恢复工作状态动画: ' + name,
     );
-    const rotating = Array.isArray(slot) && slot.length > 1;
-    if (rotating)
-      this.playOnce(name); // 多候选：播完由 handleEnded 轮换
-    else this.switchTo(name, false); // 单候选：无限循环
+    // 播放语义：多候选/单候选**都播一遍**（once=true）。
+    // 原来单候选走 switchTo(name, false)（loop=true、el.onended=null）→ ended 永不触发 →
+    // handleEnded 永不执行 → 随机链永久失联 → 持续 working 时桌宠恒定不动（本次修复的主因）。
+    // 播一遍后 ended 会来：handleEnded 里「档位段播完 → 随机链走一步 → 回到档位段」，
+    // 档位视觉与自主表现交替进行（多候选档位的"换下一段"由上面的档内随机承担）。
+    this.playOnce(name);
     return true;
   }
 

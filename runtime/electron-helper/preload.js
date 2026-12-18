@@ -48,6 +48,17 @@ contextBridge.exposeInMainWorld('petBridge', {
   setInputRegions(input) {
     ipcRenderer.send('pet:input-regions', input);
   },
+  // 自主表现策略门（默认 L1）：上报本宠实际 fixedEnabled 配置（主进程按窗口 sender 反查 petId，
+  // 据此解除 fail-closed 锁定并回推最新状态）。
+  reportAutonomyConfig(cfg) {
+    ipcRenderer.send('pet:autonomy-config', cfg);
+  },
+  // 订阅统一控制器推送的自主表现状态（{ mode, allowed, locked, reason }）；锁定后渲染端停抽转向/移动。
+  onAutonomyState(cb) {
+    ipcRenderer.on('pet:autonomy-state', (e, state) => {
+      if (typeof cb === 'function') cb(state);
+    });
+  },
   // 右键菜单「打开网站」：主进程按宿主形态打开——桌面应用宿主唤起桌面窗口（dsh://open），否则系统默认浏览器打开 DSH 网站（等效网页 Ctrl+点击链接）
   openDshSite(url) {
     ipcRenderer.send('pet:open-site', { url });

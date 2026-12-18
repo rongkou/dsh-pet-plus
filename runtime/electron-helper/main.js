@@ -66,6 +66,8 @@ const { shouldLinearize, resolveForcedScale, resolvePetScale } = require('./dpi-
 // 托盘的平台差异（模板图 / 左键是否自动弹菜单 / Dock）：规则住在模块里，main.js 只接线
 const { trayPlatform } = require('./tray-platform.js');
 const { buildDeskGeometry } = require('./desktop-geometry.js');
+// 自主表现统一控制器 / 策略门（纯逻辑可单测；默认 L1，规则见 autonomy.js 文件头）
+const { createAutonomyController, resolveMode } = require('./autonomy.js');
 
 // 允许无用户手势直接播放（余额动画等）
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
@@ -289,6 +291,38 @@ if (BRIDGE) {
 
 /** 窗口表：petId -> BrowserWindow */
 const windows = new Map();
+
+// ---------- 自主表现策略门（默认 L1；统一控制器见 autonomy.js） ----------
+const autonomy = createAutonomyController({
+  // 档位由环境变量控制（默认 L1；无 L0–L3 切换 UI，见自主表现策略门说明）
+  mode: resolveMode(process.env.DSH_PET_AUTONOMY_MODE),
+  // 用户 2026-12-17 决定 B：不再用全局键鼠活跃（系统空闲秒）暂停自主漫游——日常操作频率高，
+  // 否则用户工作时宠物永远不动；暂停仍由既有交互守卫（悬停/拖拽/菜单/busy 等）与
+  // fixedEnabled / L0 / 后续全屏探测负责。这里显式固定为 false（控制器钩子保留，留给将来可选策略）。
+  isUserActive: () => false,
+  // 跨平台前台全屏探测尚未接入，策略门预留钩子；isFullscreen 保留 () => false 待后续接入
+  isFullscreen: () => false,
+});
+/** 已推给各渲染端的最近一次策略门状态：petId -> JSON 串（只在变化时 send，避免每秒刷屏） */
+const lastSentAutonomyState = new Map();
+
+/**
+ * 计算并向指定宠物窗口推送自主表现状态（payload 形状固定：{mode, allowed, locked, reason}）。
+ * 与 lastSentAutonomyState 比较，只有变化才真正 webContents.send；窗口不存在/已销毁时只计算不发送。
+ * @returns {{mode: string, allowed: boolean, locked: boolean, reason: string}} 当前策略状态
+ */
+function pushAutonomyState(petId) {
+  const st = autonomy.getPetState(petId);
+  const win = windows.get(petId);
+  if (!win || win.isDestroyed()) return st;
+  const payload = { mode: st.mode, allowed: st.allowed, locked: st.locked, reason: st.reason };
+  const key = JSON.stringify(payload);
+  if (lastSentAutonomyState.get(petId) !== key) {
+    lastSentAutonomyState.set(petId, key);
+    win.webContents.send('pet:autonomy-state', payload);
+  }
+  return st;
+}
 
 /** win.id -> 上一次**请求**的内容区矩形（"x,y,w,h"）：pet:set-bounds 的去重基准，见那里的注释 */
 const lastRequestedBounds = new Map();
@@ -532,6 +566,7 @@ function createPetWindows() {
       inputBusy.delete(win.id);
       inputRegions.delete(win.id);
       offBodyMs.delete(win.id);
+      lastSentAutonomyState.delete(pet.id); // 窗口没了：策略门去重缓存一并清掉，重建同名窗口时首帧必推
     });
     win
       .loadFile('index.html', {
@@ -802,6 +837,31 @@ app.whenReady().then(() => {
   void startTray();
 
   createPetWindows();
+
+  // 自主表现策略门：渲染端在 boot() 里上报本宠实际 fixedEnabled 配置（按 sender 反查 petId）→
+  // 控制器解除/保持 fail-closed；清掉该宠的去重缓存后立刻回推一次当前状态（首次上报或页面重载都必达，
+  // 避免 renderer 重置 lastAutonomyState=null 后被去重挡住、精灵永远停在 autonomyLocked=true）。
+  ipcMain.on('pet:autonomy-config', (event, cfg) => {
+    const win = BrowserWindow.fromWebContents(event.sender);
+    const petId =
+      win && !win.isDestroyed() ? [...windows.entries()].find(([, w]) => w === win)?.[0] || null : null;
+    if (!petId) {
+      // 反查失败（窗口已销毁 / 不在窗口表里）：渲染端这份配置没被任何人接收
+      return;
+    }
+    autonomy.setPetConfig(petId, { fixedEnabled: cfg?.fixedEnabled === true });
+    lastSentAutonomyState.delete(petId);
+    pushAutonomyState(petId);
+  });
+
+  // 每秒对所有宠物重算并推送（pushAutonomyState 内部只在状态变化时 send）：覆盖配置/暂停/全屏
+  // 等条件的变化（用户 2026-12-17 决定 B：不按全局键鼠活跃暂停自主漫游）。unref 不让定时器独自
+  // 撑住事件循环；will-quit 时清理。
+  const autonomyTimer = setInterval(() => {
+    for (const petId of windows.keys()) pushAutonomyState(petId);
+  }, 1000);
+  autonomyTimer.unref?.();
+  app.once('will-quit', () => clearInterval(autonomyTimer));
 
   // 宠物窗口跟随：renderer 逐帧上报窗口内容区位置/尺寸
   // dsh-pet-voice: 语音输出/语音聊天模块（Edge 在线神经语音 / 本机 SAPI 双引擎）。

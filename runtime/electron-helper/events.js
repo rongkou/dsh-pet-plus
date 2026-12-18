@@ -9,8 +9,9 @@
 // ---- 工作状态联动（DSH 会话状态，每只宠物按 workStatusEnabled 门控；容器 1s 轮询，ts 变化才递增 tick）----
 // 气泡驻留语义与浏览器一致：thinking/working/result/waiting（"事情还没完"）常驻直到状态切走；
 //   success/error（"这事结束了"）10s 自动收起；state=null（空闲/回合被打断）收起气泡回待机。
-// 动画循环语义：进行中档位循环播（switchTo once=false），终态档位播一遍回 idle 链；
-//   回空闲时把正在循环的那段改成"播完即停"（见下面空闲分支），否则 ended 永不触发、链回不去。
+// 动画播放语义：终态档位播一遍回 idle 链；**进行中档位也播一遍**（不再无限循环）——
+//   无限循环（el.loop=true、el.onended=null）会让 ended 永不触发、随机链就此失联，
+//   持续 working 时桌宠恒定不动（见本函数末尾的说明与 sprite.js 的 handleEnded）。
 PetSprite.prototype.onWorkTick = function onWorkTick(snapshot, tick) {
   if (!this.pet.workStatusEnabled) return; // 未启用工作状态联动 -> 该宠物完全免疫（与浏览器一致）
   if (tick === 0 || tick === this.prevWorkTick) return;
@@ -26,11 +27,11 @@ PetSprite.prototype.onWorkTick = function onWorkTick(snapshot, tick) {
   const stateChanged = this.prevWorkState !== state;
   this.prevWorkState = state;
   if (!state) {
-    // 回空闲：把正在**循环播**的进行中档位动画改成"播完即停"（与浏览器 src/client/pet.ts 的空闲分支
-    // 同一处修复）。进行中档位走 switchTo(name, false)（el.loop=true、el.onended=null），ended 永不
-    // 触发；而这里不切动画（原设计"由常规动画链回待机"），链因此拿不到推进信号 —— 宠物会一直卡在
-    // 那段工作动画上。只把当前段改成播完即停：它结束后走 handleEnded → resumeWorkStatusAnim() 返回
-    // false → playIdle；工作期间的原生 loop 不受影响。
+    // 回空闲：兜底——把当前这段工作状态动画改成"播完即停"。
+    // 进行中档位现在**一律播一遍**（once=true，见本函数末尾），ended 本来就会来；
+    // 这里保留这道兜底：万一当前段仍是旧的循环播（el.loop=true、el.onended=null），
+    // 就把它改成播完即停——它结束后走 handleEnded → 随机链/回 idle，链因此拿得到推进信号。
+    // 工作期间的原生 loop 不受影响（这一段当时不在 workStatus 池里）。
     if (S.poolIncludes(this.animations.events?.workStatus ?? [], this.anim)) {
       const frontEl = this.front === 0 ? this.videoA : this.videoB;
       if (frontEl) {
@@ -94,11 +95,19 @@ PetSprite.prototype.onWorkTick = function onWorkTick(snapshot, tick) {
       : null; // 非终态：常驻，不设自动收起
   }
   this.renderBubble();
-  // 循环语义（与浏览器 setOnce 一致）：终态播一遍回 idle；非终态多候选档位播一遍 →
-  // ended 由 sprite.handleEnded 轮换到下一候选（长时间状态不单段重复）；非终态单候选档位无限循环。
-  const rotating = !terminal && Array.isArray(slot) && slot.length > 1;
-  if (terminal || rotating) this.playOnce(name);
-  else this.switchTo(name, false); // 进行中循环播（单动画/单候选档位）
+  // 播放语义（桌面端本次修正）：
+  //   终态（success/error）：播一遍回 idle 链（不变）。
+  //   非终态（进行中，thinking/working/result/waiting）：**一律播一遍**（once=true），不再无限循环。
+  //
+  // 为什么改（本次修复的因果链，一环扣一环）：
+  //   进行中档位原来走 switchTo(name, false) → el.loop=true、el.onended=null → **ended 永不触发**
+  //   → handleEnded() 永不执行 → 随机链入口 playIdle() 再也不被调用 → move 永不被抽
+  //   → DSH 会话持续 working 时桌宠恒定不动（这正是「桌宠在桌面模式下不动」的主因）。
+  //   「回空闲」分支只在 state 变 null 时才走，救不了持续 working 的场景。
+  // 改播一遍后 ended 会来：sprite.handleEnded 走「工作状态段播完 → 随机链走一步 → 回到档位段」
+  //   的交替（见 sprite.js 的 handleEnded / resumeWorkStatusAnim）：
+  //   工作状态的视觉与档位语义不变（仍跟着当前状态走），而随机链每轮醒一次 → 自主移动能被抽到。
+  this.playOnce(name);
 };
 
 // ---- 余额事件（自动轮询按 balanceEnabled 门控，手动请求无条件；档位与气泡内容来自 shared） ----
