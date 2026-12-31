@@ -24,7 +24,7 @@ A talking desktop pet plugin for DeepSeek Harness, built on top of [dsh-pet](htt
 
 ## Requirements
 
-- **DSH**: `0.3.0-rc.2` or newer (`engines.dsh = ^0.3.0-rc.2`, only the 0.3.x line is supported)
+- **DSH**: `0.3.0-rc.2` through `0.4.x` (`engines.dsh = >=0.3.0-rc.2 <0.5.0-0`; compatible with the 0.3.x and 0.4.x lines)
 - **Node.js**: `>= 22.12.0`
 - Voice playback needs Electron (bundled via `runtime/electron-helper`); Bilibili auto-browse needs local Chrome; music needs Python 3 (musicdl ships with the package)
 

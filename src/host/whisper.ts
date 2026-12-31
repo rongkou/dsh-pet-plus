@@ -15,14 +15,15 @@
  *   关闭深度思考：碎碎念只求随口一句，不开推理（省时省 token）。无 reasoning 元数据的
  *   模型（如 reasoningEfforts: false）显式传 off 会被 dsh-llm 判为 UNSUPPORTED_REASONING_EFFORT
  *   并折叠成空流（表现为"模型未返回文本"），因此这类模型省略该字段（语义等价于不传）；
- * - sessionId: PET_CALL_IDENTITY —— 调用身份（见 llm-call.ts）；
+ * - sessionId：非 WorkBuddy 的 provider 传 PET_CALL_IDENTITY（见 llm-call.ts 的 petSessionField）；
+ *   WorkBuddy 系列（workbuddy / workbuddy-global）省略该字段——适配器要真实会话，假 id 会 403；
  * - 无正文时读 BlockAssembler.finish 报真实失败原因（dsh-llm 把适配器抛错折进终止块）；
  * - 流式收集 + BlockAssembler 拼装文本；生成失败显式返回结构化原因，不伪造文案；
  * - 短超时（LLM 冷启动/慢响应时快速放弃，不留挂起请求）。
  */
 
 import { BlockAssembler, createUserMessage, ReasoningEffortId } from '@deepseek-ai/dsh-llm';
-import { PET_CALL_IDENTITY, noTextReason } from './llm-call';
+import { noTextReason, petSessionField } from './llm-call';
 import { supportsReasoningOff } from './llm-reasoning';
 import { modelCandidates, modelLabel, type ModelRef } from './model-selection';
 
@@ -112,8 +113,9 @@ async function generateWith(
   const options = {
     provider: sel.provider,
     model: sel.model,
-    // 调用身份（见 llm-call.ts）：缺它时 opencode-go 回 400
-    sessionId: PET_CALL_IDENTITY,
+    // 调用身份（见 llm-call.ts）：WorkBuddy 系列省略 sessionId（适配器要真实会话，假 id 会 403）；
+    // 其他 provider 仍带 dsh-pet（缺它时 opencode-go 回 400）
+    ...petSessionField(sel.provider),
     messages: [
       createUserMessage({
         content: [{ type: 'text', text: meme ? userTextWithMeme(meme) : USER_TEXT }],

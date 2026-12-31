@@ -24,7 +24,7 @@
 
 ## 环境要求
 
-- **DSH**：`0.3.0-rc.2` 及以上（`engines.dsh = ^0.3.0-rc.2`，只兼容 0.3.x）
+- **DSH**：`0.3.0-rc.2` 至 `0.4.x`（`engines.dsh = >=0.3.0-rc.2 <0.5.0-0`，兼容 0.3.x / 0.4.x）
 - **Node.js**：`>= 22.12.0`
 - 语音播放需要 Electron（随包附带 `runtime/electron-helper`）；B站自刷需要本机 Chrome；音乐需要 Python 3（musicdl 随包附带）
 

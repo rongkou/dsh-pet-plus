@@ -6,7 +6,9 @@
  * 用假 ctx.llm.stream 驱动（不碰真服务商、不联网）：按 provider 决定这次是抛错、返回空流还是正常文本，
  * 并记录每次调用的 provider/model——回落的顺序与次数就是本文件要钉的不变式。
  *
- * 另外钉住调用形状：每次调用都带调用身份 sessionId；「没拿到正文」时报流终止块里的真实原因。
+ * 另外钉住调用形状：非 WorkBuddy 的 provider 带调用身份 sessionId = dsh-pet；WorkBuddy 系列
+ * （workbuddy / workbuddy-global，规范化大小写与首尾空白）不带 sessionId 字段——它们要真实会话，
+ * 假 id 会被适配器判成会话不可用（403）；「没拿到正文」时报流终止块里的真实原因。
  *
  * 跑法：node --experimental-strip-types --test src/host/model-fallback.test.ts
  */
@@ -169,5 +171,101 @@ describe('调用形状 —— 调用身份与真实失败原因', () => {
     const { ctx } = fakeCtx(CURRENT, { configured: 'empty', current: 'empty' });
     const r = await generateChat(ctx, '人设', [], '在吗', [], CONFIGURED);
     assert.equal(r.ok === false && r.message, '模型未返回文本');
+  });
+});
+
+// ── WorkBuddy 系列：适配器按真实 DSH 会话查账号，假会话 id（dsh-pet）会 403 account_unavailable；
+//    因此 WorkBuddy 系列调用参数里不出现在 sessionId 字段，其他 provider 仍带 dsh-pet ──
+
+const WORKBUDDY: ModelRef = { provider: 'workbuddy', model: 'deepseek-v4.1-flash' };
+const WORKBUDDY_GLOBAL: ModelRef = { provider: 'workbuddy-global', model: 'deepseek-v4.1-flash' };
+const OPENCODE: ModelRef = { provider: 'opencode-go', model: 'cheap-model' };
+
+/** options 里是否完全不带 sessionId 属性（不是 undefined，而是没有这个键） */
+function lacksSessionId(o: Record<string, unknown>): boolean {
+  return Object.prototype.hasOwnProperty.call(o, 'sessionId') === false;
+}
+
+describe('调用形状 —— WorkBuddy 系列不带 sessionId，其他 provider 仍带调用身份', () => {
+  test('generateChat：配置的模型是 workbuddy → options 不含 sessionId 属性，且正常返回文本', async () => {
+    const { ctx, options } = fakeCtx(CURRENT, { workbuddy: 'ok' });
+    const r = await generateChat(ctx, '人设', [], '在吗', [], WORKBUDDY);
+    assert.deepEqual(r, { ok: true, text: '你好呀' });
+    assert.equal(options.length, 1);
+    assert.equal(lacksSessionId(options[0]), true, 'workbuddy 不得带假会话 id');
+  });
+
+  test('generateChat：当前对话模型是 workbuddy → options 不含 sessionId 属性', async () => {
+    const { ctx, options } = fakeCtx(WORKBUDDY, { workbuddy: 'ok' });
+    const r = await generateChat(ctx, '人设', [], '在吗', [], undefined);
+    assert.deepEqual(r, { ok: true, text: '你好呀' });
+    assert.equal(options.length, 1);
+    assert.equal(lacksSessionId(options[0]), true);
+  });
+
+  test('generateWhisper：workbuddy-global → options 不含 sessionId 属性', async () => {
+    const { ctx, options } = fakeCtx(CURRENT, { 'workbuddy-global': 'ok' });
+    const r = await generateWhisper(ctx, '人设', undefined, WORKBUDDY_GLOBAL);
+    assert.deepEqual(r, { ok: true, text: '你好呀' });
+    assert.equal(options.length, 1);
+    assert.equal(lacksSessionId(options[0]), true);
+  });
+
+  test('provider 名大小写 / 首尾空白不影响判定：WorkBuddy 系列仍按 WorkBuddy 处理', async () => {
+    const raw: ModelRef = { provider: ' WorkBuddy ', model: 'deepseek-v4.1-flash' };
+    const { ctx, options } = fakeCtx(CURRENT, { ' WorkBuddy ': 'ok' });
+    const r = await generateChat(ctx, '人设', [], '在吗', [], raw);
+    assert.deepEqual(r, { ok: true, text: '你好呀' });
+    assert.equal(lacksSessionId(options[0]), true);
+  });
+
+  test('非 WorkBuddy（configured = opencode-go）仍带 sessionId = dsh-pet', async () => {
+    const { ctx, options } = fakeCtx(CURRENT, { 'opencode-go': 'ok' });
+    const r = await generateChat(ctx, '人设', [], '在吗', [], OPENCODE);
+    assert.deepEqual(r, { ok: true, text: '你好呀' });
+    assert.equal(options[0].sessionId, PET_CALL_IDENTITY);
+  });
+
+  test('非 WorkBuddy（current = opencode-go）的碎碎念仍带 sessionId = dsh-pet', async () => {
+    const { ctx, options } = fakeCtx(OPENCODE, { 'opencode-go': 'ok' });
+    const r = await generateWhisper(ctx, '人设', undefined, undefined);
+    assert.deepEqual(r, { ok: true, text: '你好呀' });
+    assert.equal(options[0].sessionId, PET_CALL_IDENTITY);
+  });
+
+  test('跨 provider 回落（配置 workbuddy 失败 → 当前 opencode-go 成功）：第一次无 sessionId，第二次带 dsh-pet', async () => {
+    const { ctx, options, calls } = fakeCtx(OPENCODE, { workbuddy: 'throw', 'opencode-go': 'ok' });
+    const r = await generateChat(ctx, '人设', [], '在吗', [], WORKBUDDY);
+    assert.deepEqual(r, { ok: true, text: '你好呀' });
+    assert.deepEqual(calls, [WORKBUDDY, OPENCODE]);
+    assert.equal(lacksSessionId(options[0]), true);
+    assert.equal(options[1].sessionId, PET_CALL_IDENTITY);
+  });
+
+  test('跨 provider 回落（配置 workbuddy-global 碎碎念失败 → 当前 opencode-go 成功）：第一次无 sessionId，第二次带 dsh-pet', async () => {
+    const { ctx, options, calls } = fakeCtx(OPENCODE, { 'workbuddy-global': 'throw', 'opencode-go': 'ok' });
+    const r = await generateWhisper(ctx, '人设', undefined, WORKBUDDY_GLOBAL);
+    assert.deepEqual(r, { ok: true, text: '你好呀' });
+    assert.deepEqual(calls, [WORKBUDDY_GLOBAL, OPENCODE]);
+    assert.equal(lacksSessionId(options[0]), true);
+    assert.equal(options[1].sessionId, PET_CALL_IDENTITY);
+  });
+
+  test('跨 provider 回落（配置 opencode-go 碎碎念失败 → 当前 workbuddy 成功）：第一次带 dsh-pet，第二次无 sessionId', async () => {
+    const { ctx, options, calls } = fakeCtx(WORKBUDDY, { 'opencode-go': 'throw', workbuddy: 'ok' });
+    const r = await generateWhisper(ctx, '人设', undefined, OPENCODE);
+    assert.deepEqual(r, { ok: true, text: '你好呀' });
+    assert.deepEqual(calls, [OPENCODE, WORKBUDDY]);
+    assert.equal(options[0].sessionId, PET_CALL_IDENTITY);
+    assert.equal(lacksSessionId(options[1]), true);
+  });
+
+  test('跨 provider 回落（配置 opencode-go 对话失败 → 当前 workbuddy 成功）：第一次带 dsh-pet，第二次无 sessionId', async () => {
+    const { ctx, options, calls } = fakeCtx(WORKBUDDY, { 'opencode-go': 'throw', workbuddy: 'ok' });
+    const r = await generateChat(ctx, '人设', [], '在吗', [], OPENCODE);
+    assert.deepEqual(r, { ok: true, text: '你好呀' });
+    assert.deepEqual(calls, [OPENCODE, WORKBUDDY]);
+    assert.equal(options[0].sessionId, PET_CALL_IDENTITY);
+    assert.equal(lacksSessionId(options[1]), true);
   });
 });

@@ -18,11 +18,11 @@
 
 ## 环境要求
 
-- **DSH**：`0.3.0-rc.2` 及以上（`package.json` 里 `engines.dsh = ^0.3.0-rc.2`，只兼容 0.3.x）
+- **DSH**：`0.3.0-rc.2` 至 `0.4.x`（`package.json` 里 `engines.dsh = >=0.3.0-rc.2 <0.5.0-0`，兼容 0.3.x / 0.4.x 线；当前适配目标 `0.4.0-rc.2`）
 - **Node.js**：`>= 22.12.0`
 - 语音播放需要 Electron（插件自带 `runtime/electron-helper`）；B站自刷需要本机 Chrome；音乐需要 Python 3（musicdl 随包附带）
 
-> ⚠️ 0.2.x 及更早的 DSH 未在本版本适配范围内。
+> ⚠️ 0.2.x 及更早的 DSH 未在本版本适配范围内；0.5.x 及更新版本尚未适配。
 
 ## 安装
 
@@ -36,7 +36,7 @@ dsh plugin --profile desktop add @rongkuo/dsh-pet-plus
 dsh plugin --profile desktop add github:rongkou/dsh-pet-plus   # 从 GitHub 仓库安装
 ```
 
-或从 [GitHub Release](https://github.com/rongkou/dsh-pet-plus/releases/tag/v1.1.0) 下载 `rongkuo-dsh-pet-plus-1.1.0.tgz`，解压后在 DSH 插件管理器里「添加插件 → 选本地目录」。
+或从 [GitHub Release](https://github.com/rongkou/dsh-pet-plus/releases/tag/v1.2.0) 下载 `rongkuo-dsh-pet-plus-1.2.0.tgz`，解压后在 DSH 插件管理器里「添加插件 → 选本地目录」。
 
 包名带 scope（`@rongkuo/dsh-pet-plus`），DSH 插件管理器里显示的插件名是 `@rongkuo/dsh-pet-plus`（行 id / 短名 `dsh-pet-plus`）；设置页、命令仍沿用原来的名字。
 
@@ -68,6 +68,10 @@ dsh plugin --profile desktop add github:rongkou/dsh-pet-plus   # 从 GitHub 仓�
 - 所有模型调用都走你自己 DSH 里配置的模型，不经过作者
 
 ## 更新日志
+
+### v1.2.0（2026-12-31）
+- 适配 DSH 0.4 系列：`engines.dsh` 由 `^0.3.0-rc.2` 放宽为 `>=0.3.0-rc.2 <0.5.0-0`，同时保留对 0.3.x 的兼容；当前面向 `0.4.0-rc.2` 验证。
+- 修复 WorkBuddy 连接器下桌宠无法对话（403 `account_unavailable`）：对 `workbuddy` / `workbuddy-global` 的模型调用不再传假会话 ID `dsh-pet`（省略后回退全局账号），其他服务商仍保持原调用身份；对话、碎碎念及各项辅助模型调用一并修复。
 
 ### v1.1.0（2026-12-18）
 - 桌面端新增自主表现统一控制器（`autonomy.js`）：桌面模式在 DSH 持续工作时也能自主移动、转身与做小动作；`fixedEnabled=true` 时仍固定不动。
